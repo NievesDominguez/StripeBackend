@@ -1,17 +1,17 @@
-const express = require("express") // El framework Express se usa para crear el servidor HTTP
-const Stripe = require("stripe")
-const cors = require("cors") // CORS permite peticiones desde otros dominios, como Android
+const express = require("express") // Importa Express, el framework para crear el servidor HTTP
+const Stripe = require("stripe") // Importa Stripe, la librería para gestionar pagos
+const cors = require("cors") // Importa CORS, middleware que permite peticiones desde otros orígenes
 
 // Crea una instancia de la aplicación Express
 const app = express()
 
-// Habilita CORS para permitir comunicación entre cliente (Android) y servidor
+// Habilita CORS para permitir la comunicación entre el cliente y el servidor desde cualquier origen
 app.use(cors())
 
 // Permite al servidor interpretar datos en formato JSON en las peticiones HTTP
 app.use(express.json())
 
-// Lee la clave desde Render env
+// Inicializa el cliente de Stripe con la clave secreta almacenada en las variables de entorno
 const stripe = Stripe(process.env.STRIPE_SECRET_KEY)
 
 // Endpoint que crea un PaymentIntent en Stripe
@@ -27,7 +27,7 @@ app.post("/create-payment-intent", async (req, res) => {
             automatic_payment_methods: { enabled: true }
         })
 
-	// Se devuelve al cliente el clientSecret
+	// Se devuelve al cliente el clientSecret, necesario para confirmar el pago desde el frontend
         res.json({
             clientSecret: paymentIntent.client_secret
         })
@@ -38,7 +38,7 @@ app.post("/create-payment-intent", async (req, res) => {
 })
 
 
-// Render asigna dinámicamente el puerto, pero en local se utiliza el puerto 3000 como valor por defecto
+// El puerto se obtiene de las variables de entorno (asignado por el hosting) o se usa 3000 por defecto en local
 const PORT = process.env.PORT || 3000
 
 // Se inicia el servidor. "0.0.0.0" permite que sea accesible desde fuera del entorno local
